@@ -60,16 +60,19 @@ async function connectTikTok(rawUsername, clientApiKey) {
     const EV_CHAT = WebcastEvent.CHAT || "chat";
     const EV_END = WebcastEvent.STREAM_END || "streamEnd";
 
-    conn.on(EV_MEMBER, (data) => {
-      const userId = data.uniqueId || data.user?.uniqueId || "";
-      const name = data.nickname || data.user?.nickname || userId || "Đạo Hữu";
-      if (userId) broadcast({ type: "join", userId, name });
-    });
+    const getAvatar = (d) =>
+      d.profilePictureUrl ||
+      d.user?.profilePicture?.url?.[0] ||
+      d.user?.avatarThumb?.urlList?.[0] ||
+      "";
 
+    // Chi gui su kien chat kem avatar that (KHONG tu dong vao san khi chi luot vao phong!)
     conn.on(EV_CHAT, (data) => {
       const userId = data.uniqueId || data.user?.uniqueId || "";
       const name = data.nickname || data.user?.nickname || userId || "Đạo Hữu";
-      if (userId) broadcast({ type: "join", userId, name });
+      const comment = String(data.comment || "").trim();
+      const avatar = getAvatar(data);
+      if (userId) broadcast({ type: "chat", userId, name, avatar, comment });
     });
 
     // 1 tim = 5 LC
@@ -77,10 +80,12 @@ async function connectTikTok(rawUsername, clientApiKey) {
       const userId = data.uniqueId || data.user?.uniqueId || "";
       const name = data.nickname || data.user?.nickname || userId || "Đạo Hữu";
       const count = Number(data.likeCount || 1);
+      const avatar = getAvatar(data);
       broadcast({
         type: "like",
         userId: userId || name,
         name,
+        avatar,
         count,
         lc: count * 5
       });
@@ -93,6 +98,7 @@ async function connectTikTok(rawUsername, clientApiKey) {
 
       const userId = data.uniqueId || data.user?.uniqueId || "";
       const name = data.nickname || data.user?.nickname || userId || "Đạo Hữu";
+      const avatar = getAvatar(data);
       const diamond = Number(data.diamondCount || data.gift?.diamond_count || 1);
       const repeat = Number(data.repeatCount || 1);
       const coins = Math.max(1, diamond * repeat);
@@ -102,6 +108,7 @@ async function connectTikTok(rawUsername, clientApiKey) {
         type: "gift",
         userId: userId || name,
         name,
+        avatar,
         coins,
         lc: coins * 1000,
         giftName
