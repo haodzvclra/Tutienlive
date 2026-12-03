@@ -1,0 +1,14 @@
+{
+  "name": "tu-tien-live-auto",
+  "version": "1.0.0",
+  "description": "TU TIEN LIVE 3D - Tu dong nhan qua & tim tu TikTok LIVE",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "tiktok-live-connector": "^2.0.0",
+    "ws": "^8.18.0"
+  }
+}
